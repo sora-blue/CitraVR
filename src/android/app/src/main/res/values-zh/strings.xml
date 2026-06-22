@@ -689,4 +689,10 @@
     <string name="vr_stats_comp_tear_count">撕裂计数（总计）</string>
     <string name="vr_stats_build_version_label">应用程序版本</string>
     <string name="vr_stats_input_latency_label">输入延迟</string>
+    <string name="vr_rotate_anticlockwise">将屏幕逆时针旋转90度</string>
+    <string name="vr_rotate_anticlockwise_description">部分游戏需要你旋转3DS才能正常游玩，遇到这种情况可以打开这个选项</string>
+    <string name="vr_render_right_with_left">使用左眼图像渲染右眼部分</string>
+    <string name="vr_render_right_with_left_description">如果右眼只能看到黑屏，可以试试这个选项</string>
+    <string name="vr_ribbon_rotate_screen">旋转</string>
+    <string name="vr_ribbon_mono_stereo">单眼修复</string>
 </resources>

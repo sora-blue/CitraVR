@@ -257,12 +257,16 @@ GameSurfaceLayer::GameSurfaceLayer(const XrVector3f&& position, JNIEnv* env, job
     , mLowerPanel(CreateLowerPanelFromTopPanel(mTopPanel, mResolutionFactor,
                                                VRSettings::values.vr_immersive_mode))
     , mImmersiveMode(VRSettings::values.vr_immersive_mode)
+    , mIsRotatedAnticlockwise(VRSettings::values.rotation_anticlockwise_enabled)
     , mEnv(env)
 
 {
     const int32_t initializationStatus = Init(session, activityObject);
     if (initializationStatus < 0) {
         FAIL("Could not initialize GameSurfaceLayer -- error '%d'", initializationStatus);
+    }
+    if (mIsRotatedAnticlockwise) {
+        ApplyRotatedPanelPoses();
     }
 }
 
@@ -285,6 +289,7 @@ void GameSurfaceLayer::FrameTopPanel(const XrSpace& space, std::vector<XrComposi
     // Prevent a seam between the top and bottom view
     constexpr uint32_t verticalBorderTex = 1;
     const bool         useCylinder       = (GetCylinderSysprop() != 0) || (mImmersiveMode > 0);
+    const bool useLeftRenderRight = VRSettings::values.render_right_with_left_enabled;
     if (useCylinder) {
         // Create the Top Display Panel (Curved display)
         for (uint32_t eye = 0; eye < NUM_EYES; eye++) {
@@ -314,7 +319,8 @@ void GameSurfaceLayer::FrameTopPanel(const XrSpace& space, std::vector<XrComposi
             layer.eyeVisibility = eye == 0 ? XR_EYE_VISIBILITY_LEFT : XR_EYE_VISIBILITY_RIGHT;
             memset(&layer.subImage, 0, sizeof(XrSwapchainSubImage));
             layer.subImage.swapchain               = mSwapchain.mHandle;
-            layer.subImage.imageRect.offset.x      = eye == 0 ? 0 : mTopPanel.mWidth;
+            layer.subImage.imageRect.offset.x =
+                (eye == 0 || useLeftRenderRight) ? 0 : mTopPanel.mWidth;
             layer.subImage.imageRect.offset.y      = 0;
             layer.subImage.imageRect.extent.width  = mTopPanel.mWidth;
             layer.subImage.imageRect.extent.height = mTopPanel.mHeight - verticalBorderTex;
@@ -347,7 +353,8 @@ void GameSurfaceLayer::FrameTopPanel(const XrSpace& space, std::vector<XrComposi
             layer.eyeVisibility = eye == 0 ? XR_EYE_VISIBILITY_LEFT : XR_EYE_VISIBILITY_RIGHT;
             memset(&layer.subImage, 0, sizeof(XrSwapchainSubImage));
             layer.subImage.swapchain          = mSwapchain.mHandle;
-            layer.subImage.imageRect.offset.x = (eye == 0 ? 0 : mTopPanel.mWidth) + cropHoriz / 2;
+            layer.subImage.imageRect.offset.x =
+                ((eye == 0 || useLeftRenderRight) ? 0 : mTopPanel.mWidth) + cropHoriz / 2;
             layer.subImage.imageRect.offset.y = 0;
             layer.subImage.imageRect.extent.width  = mTopPanel.mWidth - cropHoriz;
             layer.subImage.imageRect.extent.height = mTopPanel.mHeight - verticalBorderTex;
@@ -431,6 +438,9 @@ bool GameSurfaceLayer::GetRayIntersectionWithPanel(const XrVector3f& start,
 }
 
 void GameSurfaceLayer::SetTopPanelFromController(const XrVector3f& controllerPosition) {
+    if (mIsRotatedAnticlockwise) {
+        return;
+    }
 
     constexpr XrVector3f viewerPosition{0.0f, 0.0f, 0.0f};    // Set viewer position
     constexpr XrVector3f windowUpDirection{0.0f, 1.0f, 0.0f}; // Y is up
@@ -487,9 +497,42 @@ XrPosef GameSurfaceLayer::GetTopPanelFromHeadPose(uint32_t eye, const XrPosef& h
 }
 
 void GameSurfaceLayer::ResetPanelPositions() {
+    mIsRotatedAnticlockwise = false;
+    VRSettings::values.rotation_anticlockwise_enabled = false;
 
     mTopPanel.mWorldFromPanel   = mTopPanel.mInitialPose;
     mLowerPanel.mWorldFromPanel = mLowerPanel.mInitialPose;
+}
+
+void GameSurfaceLayer::SwitchPanelsOrientation() {
+    mIsRotatedAnticlockwise = !mIsRotatedAnticlockwise;
+    VRSettings::values.rotation_anticlockwise_enabled = mIsRotatedAnticlockwise;
+    ApplyRotatedPanelPoses();
+}
+
+void GameSurfaceLayer::ApplyRotatedPanelPoses() {
+    mTopPanel.mWorldFromPanel   = mTopPanel.mInitialPose;
+    mLowerPanel.mWorldFromPanel = mLowerPanel.mInitialPose;
+
+    if (!mIsRotatedAnticlockwise) {
+        return;
+    }
+
+    XrPosef topPose = mTopPanel.mWorldFromPanel;
+    constexpr float      kUpperPanelRotatedXOffset = -0.5f;
+    constexpr float      kUpperPanelRotatedZOffset = 0.25f;
+    constexpr XrVector3f playerPosition{0.0f, 0.0f, 0.0f};
+    constexpr XrVector3f upPosition{-1.0f, 0.0f, 0.0f};
+    topPose.orientation =
+        CalculatePanelRotation(topPose.position, playerPosition, upPosition);
+    topPose.position.x += kUpperPanelRotatedXOffset;
+    topPose.position.z += kUpperPanelRotatedZOffset;
+    mTopPanel.mWorldFromPanel = topPose;
+
+    XrPosef lowerPose = topPose;
+    constexpr float kLowerPanelRotatedXOffset = 1.0f;
+    lowerPose.position.x += kLowerPanelRotatedXOffset;
+    mLowerPanel.mWorldFromPanel = lowerPose;
 }
 
 // based on thumbstick, modify the depth of the top panel

@@ -168,6 +168,16 @@ object NativeLibrary {
      */
     external fun swapScreens(swapScreens: Boolean, rotation: Int)
 
+    /**
+     * Toggle between horizontal and vertical (90° anticlockwise) VR screen layout.
+     */
+    external fun switchOrientationVR()
+
+    /**
+     * Toggle rendering the right eye with the left eye image (workaround for black right eye).
+     */
+    external fun switchMonoStereoVR()
+
     external fun initializeGpuDriver(
         hookLibDir: String?,
         customDriverDir: String?,

@@ -186,6 +186,8 @@ public:
                                                        XrPosef&          result3d) const;
     void           SetTopPanelFromController(const XrVector3f& controllerPosition);
     void           SetTopPanelFromThumbstick(const float thumbstickY);
+    void           SwitchPanelsOrientation();
+    bool           IsRotatedAnticlockwise() const { return mIsRotatedAnticlockwise; }
     XrPosef        GetTopPanelFromHeadPose(uint32_t eye, const XrPosef& headPose);
     void           ResetPanelPositions();
     const XrPosef& GetLowerPanelPose() const { return mLowerPanel.mWorldFromPanel; }
@@ -194,6 +196,7 @@ public:
 private:
     int  Init(const XrSession& session, const jobject activityObject);
     void Shutdown();
+    void ApplyRotatedPanelPoses();
 
     /** Creates the swapchain.
      */
@@ -231,6 +234,8 @@ private:
     //   - Multiview (requires a merged Citra/CitraVR renderer)
     //   - Rendering the top-screen and bottom screen separately.
     const uint32_t mImmersiveMode;
+
+    bool mIsRotatedAnticlockwise = false;
 
     //============================
     // JNI objects

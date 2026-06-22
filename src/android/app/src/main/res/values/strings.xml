@@ -719,4 +719,10 @@
     <string name="vr_stats_comp_tear_count">Tear Count (total)</string>
     <string name="vr_stats_build_version_label">App Version</string>
     <string name="vr_stats_input_latency_label">Input Latency</string>
+    <string name="vr_rotate_anticlockwise">Turn the screen 90 degrees anticlockwise</string>
+    <string name="vr_rotate_anticlockwise_description">Some games require you to rotate your 3DS. This option simulates a 90° anticlockwise rotation in VR.</string>
+    <string name="vr_render_right_with_left">Render right eye with left eye image</string>
+    <string name="vr_render_right_with_left_description">If the right eye shows a black screen, try rendering it with the left eye image.</string>
+    <string name="vr_ribbon_rotate_screen">Rotate</string>
+    <string name="vr_ribbon_mono_stereo">Mono Fix</string>
 </resources>

@@ -307,6 +307,11 @@ void Config::ReadValues() {
             "VR", "vr_immersive_eye_indicator", "");
     Settings::values.vr_immersive_eye_indicator = VRSettings::values.vr_immersive_eye_indicator;
 
+    VRSettings::values.rotation_anticlockwise_enabled = sdl2_config->GetBoolean(
+            "VR", "vr_rotate_anticlockwise", false);
+    VRSettings::values.render_right_with_left_enabled = sdl2_config->GetBoolean(
+            "VR", "vr_render_right_with_left", false);
+
     if (Settings::values.vr_immersive_mode.GetValue() > 0) {
       ANDROID_ONLY_LOGI("VR immersive mode enabled");
 

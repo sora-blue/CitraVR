@@ -153,6 +153,18 @@ class VrRibbonLayer(activity: VrActivity) : VrUILayer(activity, R.layout.vr_ribb
       activity.quitToMenu()
         false
     }
+    window?.findViewById<Button>(R.id.buttonRotateScreen)?.setOnTouchListener { _, motionEvent ->
+      if (motionEvent.action == KeyEvent.ACTION_UP) {
+        NativeLibrary.switchOrientationVR()
+      }
+      false
+    }
+    window?.findViewById<Button>(R.id.buttonMonoStereo)?.setOnTouchListener { _, motionEvent ->
+      if (motionEvent.action == KeyEvent.ACTION_UP) {
+        NativeLibrary.switchMonoStereoVR()
+      }
+      false
+    }
   }
 
   private lateinit var valueGameFps: TextView

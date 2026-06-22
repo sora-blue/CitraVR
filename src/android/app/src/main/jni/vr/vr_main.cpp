@@ -447,11 +447,17 @@ private:
             }
 
             // Game surface (upper and lower panels) are in front of the passthrough layer.
+            if (VRSettings::values.orientation_changed) {
+                mGameSurfaceLayer->SwitchPanelsOrientation();
+                VRSettings::values.orientation_changed = false;
+            }
             mGameSurfaceLayer->FrameTopPanel(gOpenXr->mLocalSpace, layers, layerCount,
                                              gOpenXr->headLocation.pose, isImmersiveModeEnabled,
                                              immersiveModeFactor);
 
-            if (showUIRibbon) { mRibbonLayer->Frame(gOpenXr->mLocalSpace, layers, layerCount); }
+            if (showUIRibbon) {
+                mRibbonLayer->Frame(gOpenXr->mLocalSpace, layers, layerCount);
+            }
             const bool showLowerPanel =
                 showUIRibbon && appState.mLowerMenuType == LowerMenuType::MAIN_MENU;
             if (showLowerPanel) {

@@ -48,6 +48,9 @@ struct Values {
     int32_t                vr_factor_3d                        = 100;
     int32_t                vr_immersive_positional_game_scaler = 0;
     std::string            vr_immersive_eye_indicator;
+    bool                   rotation_anticlockwise_enabled   = false;
+    bool                   render_right_with_left_enabled   = false;
+    bool                   orientation_changed              = false;
 } extern values;
 
 } // namespace VRSettings
