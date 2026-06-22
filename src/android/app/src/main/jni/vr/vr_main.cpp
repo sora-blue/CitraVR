@@ -318,8 +318,10 @@ private:
                 mActivityObject, gOpenXr->mSession, resolutionFactor);
         }
 
-        mRibbonLayer = std::make_unique<RibbonLayer>(mGameSurfaceLayer->GetLowerPanelPose(), jni,
-                                                     mActivityObject, gOpenXr->mSession);
+        mRibbonLayer = std::make_unique<RibbonLayer>(
+                mGameSurfaceLayer->GetLowerPanelPose(),
+                mGameSurfaceLayer->GetTopPanelInitialPose(), jni, mActivityObject,
+                gOpenXr->mSession);
 
         mKeyboardLayer = std::make_unique<UILayer>(
             VR::JniGlobalRef::gVrKeyboardLayerClass, XrVector3f{0, -0.4f, -0.5f},
@@ -450,6 +452,9 @@ private:
             if (VRSettings::values.orientation_changed) {
                 mGameSurfaceLayer->SwitchPanelsOrientation();
                 VRSettings::values.orientation_changed = false;
+                if (showUIRibbon) {
+                    mRibbonLayer->SwitchPanelsOrientation();
+                }
             }
             mGameSurfaceLayer->FrameTopPanel(gOpenXr->mLocalSpace, layers, layerCount,
                                              gOpenXr->headLocation.pose, isImmersiveModeEnabled,

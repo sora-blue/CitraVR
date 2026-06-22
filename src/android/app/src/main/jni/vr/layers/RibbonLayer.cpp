@@ -1,5 +1,7 @@
 #include "RibbonLayer.h"
 
+#include "../vr_settings.h"
+
 #include "../utils/JniClassNames.h"
 #include "../utils/LogUtils.h"
 #include "../utils/XrMath.h"
@@ -40,15 +42,21 @@ XrQuaternionf CalculatePanelRotation(const XrVector3f& windowPosition,
 
 } // anonymous namespace
 
-RibbonLayer::RibbonLayer(const XrPosef& pose, JNIEnv* jni, jobject activityObject,
-                         const XrSession& session)
-    : UILayer(VR::JniGlobalRef::gVrRibbonLayerClass, std::move(pose.position),
-              std::move(pose.orientation), jni, activityObject, session)
-    , mInitialPose(pose) {
+RibbonLayer::RibbonLayer(const XrPosef& lowerPanelPose, const XrPosef& topPanelInitialPose,
+                         JNIEnv* jni, jobject activityObject, const XrSession& session)
+    : UILayer(VR::JniGlobalRef::gVrRibbonLayerClass, std::move(lowerPanelPose.position),
+              std::move(lowerPanelPose.orientation), jni, activityObject, session)
+    , mInitialPose(lowerPanelPose)
+    , mTopPanelInitialPose(topPanelInitialPose) {
     mIsMenuBackgroundSelectedMethodId =
         jni->GetMethodID(GetVrUILayerClass(), "isMenuBackgroundSelected", "()Z");
     if (mIsMenuBackgroundSelectedMethodId == nullptr) {
         FAIL("Could not find isMenuBackgroundSelected()");
+    }
+
+    mIsRotatedAnticlockwise = VRSettings::values.rotation_anticlockwise_enabled;
+    if (mIsRotatedAnticlockwise) {
+        ApplyRotatedPanelPose();
     }
 }
 
@@ -62,6 +70,10 @@ bool RibbonLayer::IsMenuBackgroundSelected() const {
 // The rotational offset is done so that the top+bottom text comfortably fit into the user's FOV
 // at high angles, so the user isn't craning their neck while reclining.
 void RibbonLayer::SetPanelFromController(const XrVector3f& controllerPosition) {
+    if (mIsRotatedAnticlockwise) {
+        return;
+    }
+
     constexpr XrVector3f viewerPosition{0.0f, 0.0f, 0.0f};    // Viewer position at origin
     constexpr XrVector3f windowUpDirection{0.0f, 1.0f, 0.0f}; // Y is up
     // Arbitrary factor, chosen based on what change-in-pitch felt best
@@ -113,4 +125,36 @@ void RibbonLayer::SetPanelFromThumbstick(const float thumbstickY) {
 void RibbonLayer::SetPanelWithPose(const XrPosef& pose) {
     mWorldFromPanel       = pose;
     gPitchAdjustInRadians = XrMath::Quatf::GetPitchInRadians(pose.orientation);
+    mIsRotatedAnticlockwise = VRSettings::values.rotation_anticlockwise_enabled;
+}
+
+void RibbonLayer::SwitchPanelsOrientation() {
+    mIsRotatedAnticlockwise = VRSettings::values.rotation_anticlockwise_enabled;
+    ApplyRotatedPanelPose();
+}
+
+void RibbonLayer::ApplyRotatedPanelPose() {
+    mWorldFromPanel       = mInitialPose;
+    gPitchAdjustInRadians = kInitialLowerPanelPitchInRadians;
+
+    if (!mIsRotatedAnticlockwise) {
+        return;
+    }
+
+    // Keep the ribbon aligned with the rotated lower panel (same math as GameSurfaceLayer).
+    XrPosef topPose = mTopPanelInitialPose;
+    constexpr float      kUpperPanelRotatedXOffset = -0.5f;
+    constexpr float      kUpperPanelRotatedZOffset = 0.25f;
+    constexpr XrVector3f playerPosition{0.0f, 0.0f, 0.0f};
+    constexpr XrVector3f upPosition{-1.0f, 0.0f, 0.0f};
+    topPose.orientation =
+        CalculatePanelRotation(topPose.position, playerPosition, upPosition);
+    topPose.position.x += kUpperPanelRotatedXOffset;
+    topPose.position.z += kUpperPanelRotatedZOffset;
+
+    XrPosef lowerPose = topPose;
+    constexpr float kLowerPanelRotatedXOffset = 1.0f;
+    lowerPose.position.x += kLowerPanelRotatedXOffset;
+    mWorldFromPanel       = lowerPose;
+    gPitchAdjustInRadians = XrMath::Quatf::GetPitchInRadians(lowerPose.orientation);
 }

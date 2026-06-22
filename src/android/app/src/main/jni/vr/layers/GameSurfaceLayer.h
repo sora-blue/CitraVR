@@ -191,6 +191,7 @@ public:
     XrPosef        GetTopPanelFromHeadPose(uint32_t eye, const XrPosef& headPose);
     void           ResetPanelPositions();
     const XrPosef& GetLowerPanelPose() const { return mLowerPanel.mWorldFromPanel; }
+    const XrPosef& GetTopPanelInitialPose() const { return mTopPanel.mInitialPose; }
     void           SetLowerPanelWithPose(const XrPosef& pose);
 
 private:
