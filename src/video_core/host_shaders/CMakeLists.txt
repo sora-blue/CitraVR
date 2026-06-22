@@ -29,8 +29,23 @@ set(SHADER_FILES
 find_program(GLSLANG "glslang")
 if ("${GLSLANG}" STREQUAL "GLSLANG-NOTFOUND")
     find_program(GLSLANG "glslangValidator")
+endif()
+if ("${GLSLANG}" STREQUAL "GLSLANG-NOTFOUND")
+    find_program(GLSLANG "glslangValidator"
+        PATHS
+            "${CMAKE_SOURCE_DIR}/build-tools"
+            "${CMAKE_SOURCE_DIR}/externals/glslang/build-host/StandAlone"
+            "${CMAKE_SOURCE_DIR}/externals/glslang/build-host/StandAlone/Release"
+            "${CMAKE_SOURCE_DIR}/externals/glslang/build-host/StandAlone/Debug"
+        NO_DEFAULT_PATH)
+endif()
+if ("${GLSLANG}" STREQUAL "GLSLANG-NOTFOUND")
+    find_program(GLSLANG "glslangValidator")
     if ("${GLSLANG}" STREQUAL "GLSLANG-NOTFOUND")
-        message(FATAL_ERROR "Required program `glslang` (or `glslangValidator`) not found.")
+        message(FATAL_ERROR "Required program `glslang` (or `glslangValidator`) not found. "
+            "On Windows, build it with: "
+            "cmake -S externals/glslang -B externals/glslang/build-host "
+            "-DENABLE_GLSLANG_BINARIES=ON && cmake --build externals/glslang/build-host --target glslangValidator")
     endif()
 endif()
 
