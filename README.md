@@ -1,3 +1,7 @@
+**Note**: This is a specifically modified version of CitraVR for the game NewLovePlus+ (a.k.a. nlpp). In the mainstream version, there are two problems. First problem is that nlpp is not fully stereo, so you cannot see anything in the upper panel from right eye. The second is the direction: unfornately nlpp is among the few games that requires you to play it with the console upright. So I made some changes. These changes are not elegant enough to merge into main upstream, so I keep it available at lowest cost for any LovePlus fans who wanna play it in VR.  When the game launches, simply click "Mono Fix" and "Rotate" at ribbon layer around lower panel, and then you can enjoy normal experience.
+
+**注意**：这个是基于CitraVR代码特别为《新爱相随》游戏修改的版本。主干分支的版本会遇到两个问题。第一个问题是新爱相随游戏不完全3d，所以在右眼高位面板上你什么也看不到。第二个问题是方向：很不幸，新爱相随属于那种你需要竖起来游戏机才能正常玩的极少数游戏中的一个。所以我做了一些变更。这些变更考虑不够周全，没有合入主干，所以我以最小成本保留了这部分代码，方便任何爱相随的粉丝在VR中游玩它。游戏启动时，点击围绕着低位面板的设置项中的“单眼修复”和“旋转”，然后你就可以得到正常的游玩体验了。
+
 <h1 align="center">
   <br>
   <a href="https://citra-emu.org/"><img src="assets/citravr_logo.png" alt="CitraVR" width="500"></a> (Beta)
